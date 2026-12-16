@@ -1,0 +1,31 @@
+# Tablebud
+
+Open [Tablebud.html](Tablebud.html) in a browser for an offline lesson. Use the same file and browser each time to resume where browser storage is available. Moving the file or switching between the file and a server can create separate progress histories.
+
+[Read the research and 44-lesson course plan](ROADMAP.md). The first 12 lessons are interactive simulations. Expand **Advanced** for previews of Querying, Design and Engineering. The [specifications for lessons 13–44](ADVANCED.md) include learning goals, concrete experiments, expected results, transfer tasks and sources.
+
+## Guided learning
+
+Open the app or use `#path` for the illustrated Learning path. The optional placement activity recommends a starting stage and never marks lessons complete. Each stage offers a two-part library exercise. Completed practice is tracked separately from lesson progress.
+
+The guide resumes the active lesson or suggests the next unfinished lesson. It fills gaps within the selected stage and proceeds forward. Earlier stages are optional when you start partway through. The sidebar and roadmap always let you choose a specific lesson.
+
+## Development
+
+With Node 24 and npm, run `npm ci` followed by `npm run dev`. Run `npm test` to check the lesson logic. Run `npm run build` to regenerate the standalone file and its identical copy at `dist/index.html`.
+
+- Edit lesson copy, glossary and planned chapters in `src/course.js`. The advanced activities and source links live in `src/advanced.js`. Edit the research rationale in `research/approach.md`. Run `npm run plans` to refresh the standalone specification. The build also runs this step.
+- The example database lives in `research/shop.sql`. The standard tests run the reports in memory using Node 24 SQLite. Optionally run `npm run test:postgres` with PostgreSQL server binaries (including initdb, pg_ctl and psql) on PATH. It creates and removes an isolated, socket-only test cluster, validates the same reports and runs the two-buyer experiment. On Apple Silicon with Homebrew PostgreSQL 18 use `PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH" npm run test:postgres`.
+- Update the visual activity in `src/Exercises.jsx` and the answer logic in `src/model.js`. Add a completion path and an invalid case to `src/model.test.js`.
+- Stage membership, lesson goals, transitions and next-lesson logic live in `src/guidance.js`. Edit the stage practice in `src/Path.jsx`. Lesson order is used for saved progress. Migrate existing progress or change the storage version in `src/main.jsx` before reordering lessons.
+- The plant art lives in `src/art.jsx`. The build embeds the artwork, Geist font and Phosphor icons.
+
+## Playground
+
+Open the Playground in the sidebar or append `#playground` to the app URL. The sandbox starts from the original shop each time and leaves lesson progress intact.
+
+- Drag a pot, tap a pot followed by a shelf label, or change the corresponding shelf ID in the table. Tap a shelf row with no plant picked up to trace every reference to that shelf.
+- Try shelf 9 to see a broken reference blocked. Click the diagram ends to change the minimums. Allow zero shelves per plant to put a plant on the bench. Require a plant on every shelf and try to remove the last one.
+- The diagram enforces these business rules in the simulation. A real foreign key alone cannot enforce a minimum number of referencing rows.
+
+The shared shelf model lives in `src/shopModel.js`. The linked views are in `src/Shop.jsx`.

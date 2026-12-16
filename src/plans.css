@@ -1,0 +1,153 @@
+.plan-links {
+  margin-top: 18px;
+}
+.plan-links .eyebrow {
+  color: var(--dim);
+  margin-bottom: 9px;
+}
+.plan-links button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 6px;
+  border-top: 1px solid var(--rule);
+  color: var(--green);
+  font-size: 14px;
+}
+.plan-links button:hover {
+  background: var(--soft);
+}
+.plan-links button strong {
+  color: var(--ink);
+  font-weight: 560;
+}
+.plan-links button span {
+  color: var(--dim);
+  font-size: 13px;
+}
+.plan-links button svg:last-child {
+  margin-left: auto;
+}
+.plan-links.compact {
+  padding-left: 15px;
+  margin: 9px 0 4px;
+}
+.compact .eyebrow {
+  font-size: 10px;
+  margin: 0 0 6px 2px;
+}
+.compact button {
+  border: 0;
+  padding: 8px 8px 8px 0;
+  gap: 9px;
+}
+.compact button strong {
+  font-weight: 470;
+  color: var(--copy);
+}
+.compact button:hover strong {
+  color: var(--green);
+}
+.lesson-list .lesson-link:has(+ .plan-links):before {
+  display: none;
+}
+dialog.plans {
+  width: min(590px, 94%);
+}
+.plans .panel-top {
+  z-index: 1;
+}
+.plan-switch {
+  display: flex;
+  gap: 3px;
+  background: var(--soft);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 4px;
+  margin: 0 0 15px;
+}
+.plan-switch button {
+  flex: 1;
+  font-size: 14px;
+  padding: 9px 0;
+  border-radius: 8px;
+  font-weight: 560;
+  color: var(--copy);
+}
+.plan-switch button:hover {
+  background: var(--mint);
+}
+.plan-switch button[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--white);
+}
+.night .plan-switch button[aria-pressed='true'] {
+  color: #143427;
+}
+.planned .brief {
+  margin-top: 10px;
+  background: var(--soft);
+  border-radius: 10px;
+  border: 0;
+  padding: 0 12px;
+}
+.planned .brief summary {
+  color: var(--deep);
+  padding: 11px 0;
+  font-size: 14px;
+}
+.planned .brief p {
+  padding-bottom: 13px;
+}
+.planned summary b {
+  font-size: 12px;
+  color: var(--green);
+}
+.plan-body {
+  padding: 0 6px 17px;
+}
+.plan-body strong {
+  font-size: 14px;
+  margin-right: 4px;
+  color: var(--ink);
+}
+.plan-body p + p {
+  margin-top: 12px;
+}
+.plan-body .predict {
+  background: var(--mint);
+  color: var(--deep);
+  padding: 10px 14px;
+  border-radius: 9px;
+}
+.plan-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 15px;
+}
+.plan-refs a {
+  color: var(--green);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.plan-refs a:hover {
+  text-decoration: underline;
+}
+.planned .preview-note {
+  font-size: 13px;
+  color: var(--dim);
+  margin-top: 20px;
+}
+@media (max-width: 440px) {
+  .plan-switch button {
+    font-size: 12px;
+  }
+  .planned summary {
+    font-size: 14px;
+    gap: 9px;
+  }
+}

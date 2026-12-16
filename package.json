@@ -1,0 +1,29 @@
+{
+  "name": "tablebud",
+  "version": "1.0.0",
+  "description": "A visual introduction to relational databases.",
+  "scripts": {
+    "test": "node --test",
+    "dev": "vite",
+    "build": "npm run plans && vite build && cp dist/index.html Tablebud.html",
+    "test:postgres": "node scripts/verify-postgres.mjs",
+    "plans": "node scripts/plans.mjs"
+  },
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@phosphor-icons/react": "^2.1.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.4",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "private": true
+}
