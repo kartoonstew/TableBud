@@ -1424,3 +1424,84 @@ footer {
   > :nth-child(3) {
   background: var(--mint);
 }
+
+.save-open,
+.save-actions,
+.save-actions button,
+.save-summary span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.save-open {
+  color: var(--green);
+  margin-top: 10px;
+  padding: 4px 0;
+}
+.save-open:hover {
+  text-decoration: underline;
+}
+.save-summary {
+  margin-top: 18px;
+}
+.save-summary > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.1fr;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.save-summary span {
+  color: var(--copy);
+  font-size: 13px;
+}
+.save-summary svg,
+.save-panel [role='status'] {
+  color: var(--green);
+}
+.save-actions {
+  margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.save-actions button {
+  font-weight: 550;
+  min-height: 44px;
+  font-size: 14px;
+  padding: 0 14px;
+  justify-content: center;
+}
+.save-actions button:not(.primary) {
+  border-radius: 10px;
+  color: var(--deep);
+  border: 1px solid var(--border);
+  background: var(--white);
+}
+.save-actions button:not(.primary):hover {
+  background: var(--mint);
+}
+.save-preview {
+  background: var(--soft);
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 16px;
+}
+.save-panel [role='alert'],
+.save-panel [role='status'] {
+  margin-top: 16px;
+}
+.save-panel [role='alert'] {
+  color: var(--alert);
+}
+@media (max-width: 475px) {
+  .save-actions button {
+    flex: 1 0 100%;
+  }
+  .save-summary > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .save-summary strong {
+    grid-column: 1/-1;
+  }
+}

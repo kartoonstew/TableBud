@@ -28,6 +28,7 @@ import {
   WarningCircle,
 } from '@phosphor-icons/react'
 import { Bud, Hills } from './art'
+import { ProgressPanel } from './ProgressPanel.jsx'
 import { PlanLinks, Plans } from './Plans.jsx'
 import { lessons, glossary } from './course'
 import { initial, advance, restoreProgress } from './model'
@@ -51,7 +52,16 @@ function load() {
 const saved = restoreProgress(load())
 const narrow = () => window.matchMedia('(max-width: 800px)').matches
 
-function Panel({ type, close, go, completed, showPath, onPass, openPlan }) {
+function Panel({
+  type,
+  close,
+  go,
+  completed,
+  showPath,
+  onPass,
+  openPlan,
+  progressProps,
+}) {
   const dialog = useRef()
   const [term, setTerm] = useState('')
   useEffect(() => {
@@ -79,21 +89,25 @@ function Panel({ type, close, go, completed, showPath, onPass, openPlan }) {
       <div className="panel">
         <div className="panel-top flex items-center justify-between">
           <h2 id="panel-title">
-            {planning
-              ? 'Advanced previews'
-              : type === 'placement'
-                ? 'Find my starting point'
-                : type.check !== undefined
-                  ? stages[type.check].review
-                  : type === 'glossary'
-                    ? 'Glossary'
-                    : 'Course roadmap'}
+            {type === 'progress'
+              ? 'Your progress'
+              : planning
+                ? 'Advanced previews'
+                : type === 'placement'
+                  ? 'Find my starting point'
+                  : type.check !== undefined
+                    ? stages[type.check].review
+                    : type === 'glossary'
+                      ? 'Glossary'
+                      : 'Course roadmap'}
           </h2>
           <button className="icon" onClick={close} aria-label="Close">
             <X size={20} />
           </button>
         </div>
-        {planning ? (
+        {type === 'progress' ? (
+          <ProgressPanel {...progressProps} />
+        ) : planning ? (
           <Plans track={type.plan} openPlan={openPlan} />
         ) : type === 'placement' || type.check !== undefined ? (
           <CheckIn
@@ -231,6 +245,7 @@ function App() {
           checks,
         }),
       )
+      setStorageError(false)
     } catch {
       setStorageError(true)
     }
@@ -435,6 +450,12 @@ function App() {
                 value={completed.length}
                 aria-label="Lessons completed"
               />
+              <button
+                className="save-open"
+                onClick={() => setPanel('progress')}
+              >
+                Manage progress <ArrowUpRight size={15} />
+              </button>
               {storageError && (
                 <small>Progress is available for this session only.</small>
               )}
@@ -668,6 +689,20 @@ function App() {
       {panel && (
         <Panel
           type={panel}
+          progressProps={{
+            current: { index, checks, history, completed },
+            storageError,
+            apply: (merged) => {
+              setHistory(merged.history)
+              setCompleted(merged.completed)
+              setChecks(merged.checks)
+              setIndex(merged.index)
+              setHint(false)
+              setOpen([stageFor(merged.index)])
+              if (view === 'lesson' && merged.index !== index)
+                window.scrollTo(0, 0)
+            },
+          }}
           openPlan={openPlan}
           showPath={showPath}
           onPass={(c) => {

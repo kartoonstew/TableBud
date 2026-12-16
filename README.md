@@ -1,8 +1,18 @@
 # Tablebud
 
+[Open Tablebud on GitHub Pages](https://kartoonstew.github.io/TableBud/). Pushes to `main` run the tests, build the app and publish the contents of `dist` through GitHub Actions.
+
 Open [Tablebud.html](Tablebud.html) in a browser for an offline lesson. Use the same file and browser each time to resume where browser storage is available. Moving the file or switching between the file and a server can create separate progress histories.
 
 [Read the research and 44-lesson course plan](ROADMAP.md). The first 12 lessons are interactive simulations. Expand **Advanced** for previews of Querying, Design and Engineering. The [specifications for lessons 13–44](ADVANCED.md) include learning goals, concrete experiments, expected results, transfer tasks and sources.
+
+## Keep your progress
+
+Tablebud saves completed lessons, in-progress exercises, the current lesson and finished practice activities in this browser’s local storage. The playground resets separately. Private browsing, clearing site data and switching browsers can leave you with a fresh start.
+
+Open **Manage progress** under the sidebar progress bar to see your stage totals. Use **Download backup** to save a JSON file. On another device, open the same panel and choose **Import backup**, review the totals and select **Merge progress**. This combines completions and keeps the furthest step in each lesson. Each browser keeps its own save. Backups stay on your device unless you transfer them yourself.
+
+Moving from an older offline copy? Replace Tablebud.html with the updated version at the same path, reopen it in the original browser and check the counts before downloading a backup. For a local dev server, open the original URL after updating the source. The hosted site cannot read another site’s progress.
 
 ## Guided learning
 
