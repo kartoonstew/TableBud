@@ -31,7 +31,7 @@ import { Bud, Hills } from './art'
 import { ProgressPanel } from './ProgressPanel.jsx'
 import { PlanLinks, Plans } from './Plans.jsx'
 import { lessons, glossary } from './course'
-import { initial, advance, restoreProgress } from './model'
+import { initial, advance, restoreProgress, taskPrompt } from './model'
 import { Exercise } from './Exercises'
 import './style.css'
 import { Shop } from './Shop.jsx'
@@ -230,8 +230,13 @@ function App() {
       ? bridges[index]
       : 'Here’s the next unfinished lesson in your path.'
 
-  const instruction =
-    lesson.steps[Math.min(lesson.steps.length - 1, state.step)][0]
+  const instruction = taskPrompt(index, state)
+  const taskRef = useRef()
+  function revealTask() {
+    requestAnimationFrame(() =>
+      taskRef.current?.scrollIntoView({ block: 'nearest' }),
+    )
+  }
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -285,36 +290,18 @@ function App() {
     if (next.step === lesson.steps.length && !completed.includes(index))
       setCompleted([...completed, index])
     if (next.step !== state.step) setHint(false)
-    if (next.step === lesson.steps.length || next.error) revealControls()
+    if (next.step === lesson.steps.length) revealControls()
+    else if (next.step !== state.step || next.error || index === 9) revealTask()
     setHistory({ ...history, [index]: next })
   }
   function reset() {
     setHistory({ ...history, [index]: initial() })
+    revealTask()
     setHint(false)
   }
   function next() {
-    if (index === 11 && state.step === 2) {
-      action('example')
-      return
-    }
-    if (done) {
-      if (last) showPath()
-      else go(nextId)
-    } else {
-      setHistory({
-        ...history,
-        [index]: {
-          ...state,
-          error: true,
-          message:
-            index === 0
-              ? 'Add all three plants to finish this lesson.'
-              : 'Finish the activity above to continue. You can also jump to any lesson in the course outline.',
-        },
-      })
-      setHint(true)
-      revealControls()
-    }
+    if (last) showPath()
+    else go(nextId)
   }
   return (
     <div className={'app ' + (night ? 'night ' : '') + (wide ? 'wide' : '')}>
@@ -527,7 +514,10 @@ function App() {
               </section>
             )}
             <div className="canvas">
-              <div className="toolbar flex items-center">
+              <div
+                ref={taskRef}
+                className="toolbar activity-task flex items-center"
+              >
                 <div
                   className="task flex items-center gap-2.5"
                   aria-live="polite"
@@ -537,11 +527,26 @@ function App() {
                   ) : (
                     <CursorClick size={21} weight="bold" />
                   )}
-                  {done
-                    ? last && completed.length === lessons.length
-                      ? 'You’ve completed all 12 lessons!'
-                      : 'Lesson complete'
-                    : instruction}
+                  {done ? (
+                    last && completed.length === lessons.length ? (
+                      'You’ve completed all 12 lessons!'
+                    ) : (
+                      'Lesson complete'
+                    )
+                  ) : (
+                    <div>
+                      <span className="eyebrow">
+                        {index === 9
+                          ? 'Link'
+                          : lesson.steps.length === 1
+                            ? 'Your task'
+                            : 'Step'}
+                        {lesson.steps.length > 1 &&
+                          ' ' + (state.step + 1) + ' of ' + lesson.steps.length}
+                      </span>
+                      {instruction}
+                    </div>
+                  )}
                 </div>
                 <button
                   className="icon ml-auto"
@@ -564,6 +569,12 @@ function App() {
                   )}
                 </button>
               </div>
+              {state.error && (
+                <div className="feedback error" role="alert">
+                  <WarningCircle size={20} />
+                  {state.message}
+                </div>
+              )}
               <div className="work">
                 <Exercise
                   {...{ index, state, action, done }}
@@ -572,14 +583,10 @@ function App() {
               </div>
             </div>
             <div aria-live="polite">
-              {state.message && (
-                <div className={'feedback ' + (state.error ? 'error' : '')}>
+              {state.message && !state.error && (
+                <div className="feedback">
                   <span>
-                    {state.error ? (
-                      <WarningCircle size={20} />
-                    ) : (
-                      <CheckCircle size={20} />
-                    )}
+                    <CheckCircle size={20} />
                   </span>
                   {state.message}
                 </div>
@@ -590,7 +597,7 @@ function App() {
                 <span>
                   <Lightbulb size={20} />
                 </span>
-                {lesson.hint}
+                {lesson.hints[state.step]}
               </div>
             )}
             {done && (
@@ -675,13 +682,15 @@ function App() {
                   Try again
                 </button>
               )}
-              <button
-                className="primary flex items-center gap-3 ml-auto"
-                onClick={next}
-              >
-                {done ? nextLabel : 'Continue'}
-                <ArrowRight size={19} weight="bold" />
-              </button>
+              {done && (
+                <button
+                  className="primary flex items-center gap-3 ml-auto"
+                  onClick={next}
+                >
+                  {nextLabel}
+                  <ArrowRight size={19} weight="bold" />
+                </button>
+              )}
             </footer>
           </main>
         )}

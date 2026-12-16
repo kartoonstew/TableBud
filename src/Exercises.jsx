@@ -11,7 +11,7 @@ import {
 } from '@phosphor-icons/react'
 import { Shop, SymbolPair } from './Shop.jsx'
 import { Plant } from './art'
-import { plants, displayPlants, shelves, symbols } from './model'
+import { plants, displayPlants, shelves, symbols, tags } from './model'
 
 const iconSet = [TextAa, Sun, Drop]
 function Grid({
@@ -23,6 +23,9 @@ function Grid({
   action,
   marked = () => false,
   badges = [],
+  draft,
+  cue,
+  toggle = false,
   classic = false,
   children,
 }) {
@@ -31,6 +34,7 @@ function Grid({
       type="button"
       className="hot"
       aria-label={label}
+      aria-pressed={toggle ? marked(key) : undefined}
       onClick={() => action(key)}
     >
       {body}
@@ -41,9 +45,13 @@ function Grid({
       <div className="grid-name flex items-center gap-2.5">
         <Table size={20} weight="bold" />
         {title}
-        <span className="count ml-auto">
-          {rows.length} {rows.length === 1 ? 'row' : 'rows'}
-        </span>
+        {cue ? (
+          <span className="count ml-auto">{cue}</span>
+        ) : (
+          <span className="count ml-auto">
+            {rows.length} {rows.length === 1 ? 'row' : 'rows'}
+          </span>
+        )}
       </div>
       <table aria-label={title}>
         <thead>
@@ -105,7 +113,15 @@ function Grid({
                           {body}
                         </span>
                       ) : (
-                        render(body, key, row ? cells.join(', ') : undefined)
+                        render(
+                          body,
+                          key,
+                          row
+                            ? cells.join(', ')
+                            : select === 3
+                              ? cells[1] + ', ' + cell
+                              : undefined,
+                        )
                       )
                     ) : (
                       body
@@ -115,6 +131,22 @@ function Grid({
               })}
             </tr>
           ))}
+          {draft && (
+            <tr className="draft-row" aria-label="New link">
+              {['plant', 'tag'].map((name, i) => (
+                <td key={name}>
+                  {draft[i] ? (
+                    <strong>
+                      <Check size={15} weight="bold" />
+                      {draft[i]}
+                    </strong>
+                  ) : (
+                    'Choose a ' + name
+                  )}
+                </td>
+              ))}
+            </tr>
+          )}
         </tbody>
       </table>
       {children}
@@ -310,9 +342,10 @@ function TestRule({ shelvesPerPlant, minimum }) {
   )
 }
 function Diagram({ index, step, done, action }) {
-  const left = index === 8 && step > 0 ? 0 : 1,
-    right = index === 8 && done ? 3 : 2
-  const focusLeft = index === 7 ? step === 1 : step === 0
+  // The optional tester must apply the proposed rule even while its symbol is hidden.
+  const left = index === 8 ? 0 : 1,
+    right = index === 8 && step > 0 ? 3 : 2
+  const focusLeft = index === 7 ? step >= 1 : step === 0
   return (
     <>
       <div className="diagram flex items-center justify-center">
@@ -322,7 +355,11 @@ function Diagram({ index, step, done, action }) {
         </div>
         <span
           className={focusLeft && !done ? 'focus-end' : ''}
-          aria-label={'Shelves: ' + symbols[left]}
+          aria-label={
+            index === 8 && focusLeft && !done
+              ? 'Choose the shelves end'
+              : 'Shelves: ' + symbols[left]
+          }
           role="img"
         >
           {index === 8 && focusLeft && !done ? (
@@ -334,7 +371,11 @@ function Diagram({ index, step, done, action }) {
         <i />
         <span
           className={!focusLeft && !done ? 'focus-end' : ''}
-          aria-label={'Plants: ' + symbols[right]}
+          aria-label={
+            index === 8 && !focusLeft && !done
+              ? 'Choose the plants end'
+              : 'Plants: ' + symbols[right]
+          }
           role="img"
         >
           {index === 8 && !focusLeft && !done ? (
@@ -348,11 +389,6 @@ function Diagram({ index, step, done, action }) {
           Plants
         </div>
       </div>
-      <TestRule
-        key={step}
-        shelvesPerPlant={focusLeft}
-        minimum={focusLeft ? left : right === 3 ? 1 : 0}
-      />
       {!done && (
         <div className="choices">
           {symbols.map((s, i) => (
@@ -363,6 +399,14 @@ function Diagram({ index, step, done, action }) {
           ))}
         </div>
       )}
+      <div className="test-block">
+        <span className="eyebrow">Optional · Try the rule with + and −</span>
+        <TestRule
+          key={step}
+          shelvesPerPlant={focusLeft}
+          minimum={focusLeft ? left : right === 3 ? 1 : 0}
+        />
+      </div>
       {done && (
         <p>
           One plant → {symbols[left].toLowerCase()}{' '}
@@ -426,10 +470,9 @@ export function Exercise({ index, state, action, done, order }) {
   const { step, selected, pairs } = state
   const [pairHover, setPairHover] = useState(null)
   const [pinnedPair, setPinnedPair] = useState(null)
-  const displayedPair =
-    pairHover ??
-    pinnedPair ??
-    (selected.length ? null : pairs.at(-1)?.join('-'))
+  const displayedPair = done
+    ? (pairHover ?? pinnedPair ?? pairs.at(-1)?.join('-'))
+    : null
   const traced = displayedPair ? displayedPair.split('-').map(Number) : selected
   const main =
     index === 1 && order?.length === 3
@@ -578,6 +621,7 @@ export function Exercise({ index, state, action, done, order }) {
             {
               select: active ? 'row' : null,
               action,
+              toggle: true,
               marked: (id) => selected.includes(id),
             },
             { marked: (id) => id === 8 },
@@ -594,48 +638,48 @@ export function Exercise({ index, state, action, done, order }) {
       return <Diagram {...{ index, step, done, action }} />
     case 9:
       return (
-        <>
+        <div className="junction">
           <div className="dual">
-            <Grid
-              headers={['id', 'name']}
-              rows={main.slice(1, 3).map(([id, n]) => [id, id, n])}
-              select={active ? 'row' : null}
-              action={(id) => {
-                setPinnedPair(null)
-                action({ side: 0, id })
-              }}
-              marked={(id) => id === traced[0]}
-            />
-            <Grid
-              title="Tags"
-              headers={['id', 'tag']}
-              rows={[
-                [3, 3, 'Sun'],
-                [7, 7, 'Bloom'],
-              ]}
-              select={active ? 'row' : null}
-              action={(id) => {
-                setPinnedPair(null)
-                action({ side: 1, id })
-              }}
-              marked={(id) => id === traced[1]}
-            />
+            {[main.slice(1, 3), tags].map((list, side) => (
+              <Grid
+                key={side}
+                title={side ? 'Tags' : 'Plants'}
+                headers={['id', side ? 'tag' : 'name']}
+                rows={list.map(([id, n]) => [id, id, n])}
+                cue={done ? null : selected[side] ? '✓ Selected' : 'Pick a row'}
+                select={active ? 'row' : null}
+                toggle={!done}
+                action={(id) => {
+                  setPinnedPair(null)
+                  setPairHover(null)
+                  action({ side, id })
+                }}
+                marked={(id) => id === traced[side]}
+              />
+            ))}
+          </div>
+          <div className="feeds" aria-hidden="true">
+            <span>↓</span>
+            <span>↓</span>
           </div>
           <Grid
             title="Plant_tags"
-            select="row"
-            trace={setPairHover}
+            select={done ? 'row' : null}
+            trace={done ? setPairHover : undefined}
             action={setPinnedPair}
             marked={(id) => id === displayedPair}
             headers={['plant_id', 'tag_id']}
+            badges={['FK', 'FK']}
+            draft={done ? null : selected}
             rows={pairs.map(([a, b]) => [a + '-' + b, a, b])}
           />
-          {pairs.length > 0 && (
+          {done && (
             <p className="pair-note">
-              Tap a pair to trace both IDs back to their rows.
+              Select a row in Plant_tags to trace its two IDs back to the tables
+              above.
             </p>
           )}
-        </>
+        </div>
       )
     case 10:
     case 11:

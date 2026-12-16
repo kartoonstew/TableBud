@@ -7,6 +7,10 @@ export const plants = [
   [14, 'Monstera', 'Indirect', 7, 2],
   [15, 'Fern', 'Low', 3, 5],
 ]
+export const tags = [
+  [3, 'Sun'],
+  [7, 'Bloom'],
+]
 export const shelves = [
   [2, 'Bright'],
   [5, 'Shade'],
@@ -89,7 +93,7 @@ const errors = [
     'We need a minimum of zero and a maximum of one.',
     'We need a minimum of one and a maximum of many.',
   ],
-  ['Check the plant and tag named in the prompt.'],
+  [],
   [
     'Start with the shelf label in the Cactus row.',
     'Look for the other plant on shelf 8 that still says Sunny.',
@@ -101,6 +105,50 @@ const errors = [
     'In this design, deleting the last book also deletes the branch address. Give the branch a row of its own.',
   ],
 ]
+// Use the same target as the answer check, including after a reload or a tag-first pick.
+export function taskPrompt(index, state) {
+  const { step, selected, added } = state
+  const prompt = lessons[index].steps[step]?.[0]
+  if (!prompt) return ''
+  if (index === 0 && added.length) {
+    const remaining = displayPlants
+      .filter(([id]) => !added.includes(id))
+      .map(([, name]) => name)
+    return 'Select ' + remaining.join(' and ') + ' to finish adding the plants.'
+  }
+  if (index === 6 && selected.length)
+    return (
+      selected.length +
+      ' selected. Choose all plants on Sunny, then press Check selection. Tap again to deselect.'
+    )
+  if (index !== 9 || !selected.length) return prompt
+  const [plant, tag] = answers[9][step]
+  const name = plants.find(([id]) => id === plant)[1]
+  const label = tags.find(([id]) => id === tag)[1]
+  if (selected[0] === plant)
+    return (
+      name + ' is selected. Now select ' + label + ' in Tags to add the row.'
+    )
+  if (selected[1] === tag)
+    return (
+      label + ' is selected. Now select ' + name + ' in Plants to add the row.'
+    )
+  if (selected[0])
+    return (
+      'Change your plant selection to ' +
+      name +
+      ' in Plants. Then select ' +
+      label +
+      ' in Tags.'
+    )
+  return (
+    'Change your tag selection to ' +
+    label +
+    ' in Tags. Then select ' +
+    name +
+    ' in Plants.'
+  )
+}
 export function advance(index, state, value) {
   const { step, selected } = state
   if (step >= lessons[index].steps.length) return state
@@ -133,12 +181,32 @@ export function advance(index, state, value) {
     const pair = [...selected]
     pair[value.side] = value.id
     if (!pair[0] || !pair[1]) return { ...reset, selected: pair }
-    if (state.pairs.some((p) => p.join() === pair.join()))
-      return wrong(
-        'That pair already exists. A composite primary key prevents duplicate links.',
-      )
-    if (pair.join() !== answers[index][step].join())
-      return wrong(errors[index][0])
+    const target = answers[index][step]
+    if (pair.join() !== target.join()) {
+      const duplicate = state.pairs.some((p) => p.join() === pair.join())
+      const keep = []
+      pair.forEach((v, i) => {
+        if (v === target[i]) keep[i] = v
+      })
+      const attempt = '(' + pair.join(', ') + ')'
+      const plantName = plants.find(([id]) => id === pair[0])?.[1]
+      const tagName = tags.find(([id]) => id === pair[1])?.[1]
+      return {
+        ...wrong(
+          duplicate
+            ? 'Plant_tags already contains ' +
+                attempt +
+                '. A primary key pair can appear only once.'
+            : attempt +
+                ' would give ' +
+                plantName +
+                ' the ' +
+                tagName +
+                ' tag. That link is possible, but this step asks for a different pair.',
+        ),
+        selected: keep,
+      }
+    }
     next = { ...reset, selected: [], pairs: [...state.pairs, pair] }
   } else if (value !== answers[index][step]) {
     if (index === 4 && step === 1 && value === 'NULL')

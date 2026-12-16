@@ -232,7 +232,7 @@ const practice = [
       why: 'Follow Drift’s row to the pages column.',
     },
     {
-      ask: 'Which value represents a page count you don’t know yet?',
+      ask: 'Choose the value below the table that means the page count is unknown.',
       choices: ['0', 'NULL', '1'],
       answer: 'NULL',
       review: 3,
@@ -241,14 +241,14 @@ const practice = [
   ],
   [
     {
-      ask: 'Copy 21 has branch_id 7. Which branch holds it?',
+      ask: 'Match copy 21’s branch_id to a row in Branches. Choose the branch name below.',
       choices: ['Lake', 'Hill'],
       answer: 'Hill',
       review: 5,
       why: 'Match branch_id 7 in Copies to branch_id 7 in Branches. That row says Hill.',
     },
     {
-      ask: 'A branch can have no copies or many. Choose the marks next to Copies.',
+      ask: 'A branch can have no copies or many. Choose the symbols below that replace the ? beside Copies.',
       choices: ['One or many', 'Exactly one', 'Zero or many', 'Zero or one'],
       answer: 'Zero or many',
       review: 7,
@@ -257,13 +257,13 @@ const practice = [
   ],
   [
     {
-      ask: 'A book can appear on many lists. Titles can repeat. Choose two column headers for a key that prevents a book appearing twice on one list.',
+      ask: 'A book can appear on many lists. Titles can repeat. Select two headings in List_items to prevent duplicate entries on the same list. Your second pick checks the pair.',
       answer: 'book_id,list_id',
       review: 9,
       why: 'A book ID or list ID can repeat alone. The pair must be unique.',
     },
     {
-      ask: 'The same title appears twice. Where should its single current value live if a correction must reach every list?',
+      ask: 'Book 8 appears on two lists. Choose the table that should store its title so one correction reaches both lists.',
       choices: ['Lists', 'Books', 'List_items'],
       answer: 'Books',
       review: 11,

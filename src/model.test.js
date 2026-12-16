@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { advance, initial, restoreProgress } from './model.js'
+import { advance, initial, restoreProgress, taskPrompt } from './model.js'
 import { lessons, future } from './course.js'
 
 const plant = (id) => ({ side: 0, id })
@@ -83,4 +83,31 @@ test('the new column step preserves completed lessons and ongoing moves', () => 
     const current = { ...updated, fkVersion: 2 }
     assert.deepEqual(restoreProgress(current), current)
   }
+})
+
+test('each playable step has an action and a hint specific to that step', () => {
+  lessons.forEach((lesson, i) => {
+    assert.equal(lesson.hints.length, lesson.steps.length)
+    let state = initial()
+    for (const value of paths[i]) {
+      assert.ok(lesson.hints[state.step].length > 10)
+      assert.match(taskPrompt(i, state), /select|choose|press|drag/i)
+      state = advance(i, state, value)
+    }
+    assert.equal(taskPrompt(i, state), '')
+  })
+})
+test('the second link explains the next click, including after a reload or a mistake', () => {
+  const first = [plant(12), tag(3)]
+  const ask = (...picks) => taskPrompt(9, run(9, [...first, ...picks]))
+  assert.match(ask(), /Daisy in Plants, then Sun in Tags/)
+  assert.match(ask(plant(13)), /Now select Sun in Tags/)
+  assert.match(ask(tag(3)), /Now select Daisy in Plants/)
+  assert.match(ask(plant(12)), /Change your plant selection to Daisy/)
+  assert.match(ask(plant(12), tag(3)), /Sun is selected. Now select Daisy/)
+  assert.match(ask(plant(13), tag(7)), /Daisy is selected. Now select Sun/)
+  assert.match(
+    ask(plant(12), tag(3), plant(13)),
+    /Cactus in Plants, then Bloom/,
+  )
 })

@@ -1505,3 +1505,112 @@ footer {
     grid-column: 1/-1;
   }
 }
+
+.activity-task {
+  scroll-margin-top: 18px;
+}
+.activity-task .eyebrow {
+  display: block;
+  color: var(--green);
+  margin-bottom: 3px;
+}
+.activity-task .task {
+  font-weight: 575;
+  max-width: 690px;
+}
+.activity-task + .error {
+  font-size: 14px;
+  padding: 10px 14px;
+  margin-top: 12px;
+}
+.junction {
+  width: min(100%, 690px);
+}
+.junction .dual {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.junction .data-grid {
+  width: 100%;
+}
+.junction .dual th:first-child {
+  width: 30%;
+}
+.junction .marked {
+  box-shadow: inset 0 -2px var(--green);
+}
+.junction .marked .hot {
+  font-weight: 680;
+}
+.junction .feeds {
+  display: flex;
+  justify-content: space-around;
+  font-size: 21px;
+  line-height: 32px;
+  color: var(--green);
+}
+.junction .draft-row td {
+  border-top: 1px dashed var(--border);
+  color: var(--dim);
+  background: var(--soft);
+  font-size: 13px;
+}
+.junction .draft-row strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+  font-size: 15px;
+}
+.junction .pair-note {
+  margin-top: 16px;
+}
+.test-block {
+  padding-top: 16px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  color: var(--copy);
+  width: min(100%, 490px);
+}
+.test-block .rule-test {
+  margin-top: 10px;
+}
+@media (max-width: 525px) {
+  .junction .dual {
+    gap: 8px;
+  }
+  .junction .grid-name {
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 14px;
+  }
+  .junction .dual .grid-name svg,
+  .junction .mini {
+    display: none;
+  }
+  .junction .count {
+    font-size: 10px;
+    line-height: 19px;
+    padding: 0 5px;
+  }
+  .junction .draft-row td {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .activity-task .task svg {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .junction .dual .count {
+    display: none;
+  }
+}
+
+.junction .row-target:hover td:not(.marked),
+.junction .row-target:hover td.target:not(.marked):hover {
+  background: var(--soft);
+}
+.junction .draft-row td:has(strong) {
+  background: var(--mint);
+}
