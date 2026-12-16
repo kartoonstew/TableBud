@@ -1,3 +1,4 @@
+import { countLabs } from './labs.js'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   DownloadSimple,
@@ -80,6 +81,11 @@ export function ProgressPanel({ current, storageError, apply }) {
             </div>
           )
         })}
+        <div>
+          <strong>Advanced labs</strong>
+          <span>{countLabs(current.labs)} / 32 lessons</span>
+          <span>{countLabs(current.labs, true)} / 7 repairs</span>
+        </div>
       </div>
       <h3>Move to another device</h3>
       <p>
@@ -114,12 +120,13 @@ export function ProgressPanel({ current, storageError, apply }) {
         <div ref={result} className="save-preview" aria-live="polite">
           <strong>Merge this backup?</strong>
           <p>
-            You’ll have {merged.completed.length} of {lessons.length} lessons
-            and {merged.checks.length} of {stages.length} practices complete.
-            We’ll keep the furthest step in each lesson and use the backup’s
-            place in the course.
+            You’ll have {merged.completed.length + countLabs(merged.labs)} of 44
+            lessons, {countLabs(merged.labs, true)} of 7 repairs and{' '}
+            {merged.checks.length} of {stages.length} practices complete. We’ll
+            keep the furthest step in each lesson and use the backup’s place in
+            the course.
           </p>
-          <p>Last opened in backup · {lessons[incoming.index].title}</p>
+          <p>Foundation lesson in backup · {lessons[incoming.index].title}</p>
           <div className="save-actions">
             <button
               className="primary"

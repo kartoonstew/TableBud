@@ -1,0 +1,279 @@
+.lab .canvas {
+  padding: 18px 22px;
+}
+.lab-head,
+.lab-actions,
+.lab-task,
+.lab-choices > div,
+.lab-grid > div:first-child,
+.lab-steps,
+.lab button.primary,
+.lab button.hint-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lab-head .icon {
+  margin-left: auto;
+}
+.lab-steps {
+  gap: 4px;
+}
+.lab-steps i {
+  width: 22px;
+  height: 6px;
+  border-radius: 5px;
+  background: var(--border);
+}
+.lab-steps .current {
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.lab-steps .complete {
+  background: var(--green);
+}
+.lab-task {
+  align-items: start;
+  line-height: 1.55;
+  margin: 12px 0 17px;
+  scroll-margin: 80px;
+}
+.lab-task svg,
+.lab-task strong {
+  color: var(--green);
+}
+.lab-choices {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+.lab-choices strong {
+  flex: 0 0 24%;
+  font-size: 14px;
+  font-weight: 560;
+}
+.lab-choices > div > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lab-choices button {
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  background: var(--white);
+  border-radius: 9px;
+  font-weight: 500;
+  font-size: 14px;
+}
+.lab-choices button[aria-pressed='true'],
+.lab-choices button:enabled:hover {
+  background: var(--mint);
+  border-color: var(--green);
+  color: var(--deep);
+}
+.lab-choices button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.lab-data {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.lab-grid {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: 0 4px 14px -10px #11332040;
+}
+.lab-grid > div:first-child {
+  background: #206749;
+  color: #fff;
+  padding: 10px 13px;
+  font-weight: 590;
+}
+.lab-grid small {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+}
+.lab-scroll {
+  overflow-x: auto;
+}
+.lab-grid table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+}
+.lab-grid th,
+.lab-grid td,
+.lab-grid p {
+  padding: 8px 12px;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+.lab-grid th {
+  background: var(--soft);
+  font-weight: 550;
+  color: var(--copy);
+}
+.lab-grid td.changed {
+  background: var(--selected);
+  color: var(--deep);
+  font-weight: 590;
+}
+.lab-grid em {
+  color: var(--dim);
+}
+.lab-actions {
+  justify-content: space-between;
+  margin-top: 18px;
+}
+.sql-preview {
+  font:
+    14px/1.55 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 10px;
+}
+.lab details {
+  font-size: 14px;
+  color: var(--copy);
+}
+.lab summary {
+  cursor: pointer;
+  font-weight: 560;
+  color: var(--deep);
+}
+.lab-notes {
+  margin-top: 16px;
+  background: var(--soft);
+  padding: 14px 18px;
+  border-radius: 12px;
+}
+.lab-notes p,
+.source-tables .lab-data {
+  margin-top: 12px;
+}
+.lab-notes p {
+  line-height: 1.6;
+}
+.lab-menu button.road-row {
+  padding: 12px 4px;
+  text-align: left;
+}
+.lab-menu .road-row span {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--green);
+}
+.lab-menu .repair-link {
+  color: var(--deep);
+  background: var(--mint);
+  border-radius: 10px;
+  margin-top: 6px;
+}
+.lab-menu .repair-link svg {
+  margin-left: auto;
+}
+@media (max-width: 650px) {
+  .lab .canvas {
+    padding: 12px;
+  }
+  .lab-choices > div {
+    flex-direction: column;
+    align-items: start;
+    gap: 5px;
+  }
+  .lab-choices button {
+    font-size: 13px;
+    padding: 7px 9px;
+  }
+  .lab-grid th,
+  .lab-grid td {
+    padding: 7px 9px;
+  }
+  .lab-actions button.primary {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+  .lab-steps i {
+    width: 14px;
+  }
+}
+.lab-menu .road-row svg:first-child {
+  margin-left: 10px;
+}
+.lab-menu .road-row svg:last-child {
+  margin: 0 10px 0 0;
+}
+.lab-menu .repair-link svg:last-child {
+  margin-left: auto;
+}
+.lab-menu .road-row.repair-link {
+  padding: 11px 4px;
+  font-weight: 500;
+}
+.lab-menu .repair-link strong {
+  font-weight: 530;
+}
+.lab-task small,
+.trace-tip {
+  display: block;
+  color: var(--copy);
+  font-size: 13px;
+  margin-top: 5px;
+}
+.trace-tip {
+  margin: 9px 0;
+}
+.lab-grid .traceable {
+  cursor: pointer;
+}
+.lab-grid .traceable button {
+  color: var(--deep);
+  font-weight: 600;
+}
+.lab-grid .traceable:hover td,
+.lab-grid .traced td {
+  background: var(--mint);
+}
+.lab-grid .traced td:first-child {
+  box-shadow: inset 4px 0 var(--green);
+}
+.lab .canvas {
+  overflow: visible;
+}
+.lab-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 8px 0;
+  background: var(--canvas);
+  border-radius: 10px;
+  box-shadow: 0 -6px 9px var(--canvas);
+}
+.lab .canvas {
+  padding-bottom: 10px;
+}
+.lab .lab-choices > div > div {
+  min-width: 0;
+}
+.lab-choices button {
+  overflow-wrap: anywhere;
+}
+.lab-notes summary::before,
+.source-tables summary::before {
+  content: '＋';
+  margin-right: 6px;
+}
+.lab-notes[open] summary::before,
+.source-tables[open] summary::before {
+  content: '−';
+}

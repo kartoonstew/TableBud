@@ -2,18 +2,22 @@ import React from 'react'
 import {
   ArrowUpRight,
   CaretDown,
+  CheckCircle,
+  Wrench,
+  ArrowRight,
   MagnifyingGlass,
   Graph,
   Database,
 } from '@phosphor-icons/react'
 import { tracks, chapters } from './advanced.js'
+import { labs } from './labs.js'
 import './plans.css'
 
 const icons = [MagnifyingGlass, Graph, Database]
 export function PlanLinks({ openPlan, compact = false }) {
   return (
     <div className={compact ? 'plan-links compact' : 'plan-links'}>
-      <div className="eyebrow">Advanced · Planned</div>
+      <div className="eyebrow">Advanced labs</div>
       {tracks.map(({ name, chapters: ids }, i) => {
         const Icon = icons[i]
         return (
@@ -34,7 +38,7 @@ export function PlanLinks({ openPlan, compact = false }) {
   )
 }
 
-export function Plans({ track, openPlan }) {
+export function Plans({ track, openPlan, launch, progress }) {
   const { entry, scenario, chapters: ids } = tracks[track]
   return (
     <>
@@ -49,7 +53,7 @@ export function Plans({ track, openPlan }) {
           </button>
         ))}
       </div>
-      <div key={track} className="planned">
+      <div key={track} className="planned lab-menu">
         <p>{entry}</p>
         <details className="brief">
           <summary>
@@ -61,61 +65,43 @@ export function Plans({ track, openPlan }) {
         {ids.map((id) => (
           <React.Fragment key={id}>
             <h3>{chapters[id].name}</h3>
-            {chapters[id].lessons.map(
-              ({
-                id,
-                title,
-                goal,
-                predict,
-                activity,
-                result,
-                transfer,
-                refs,
-              }) => (
-                <details key={id}>
-                  <summary>
-                    <b>{id}</b>
-                    {title}
-                    <CaretDown />
-                  </summary>
-                  <div className="plan-body">
-                    <p>{goal}</p>
-                    <p className="predict">
-                      <strong>Predict</strong> {predict}
-                    </p>
-                    <p>
-                      <strong>Try it</strong> {activity}
-                    </p>
-                    <p>
-                      <strong>What to notice</strong> {result}
-                    </p>
-                    <p>
-                      <strong>New challenge</strong> {transfer}
-                    </p>
-                    <div className="plan-refs">
-                      {refs.map(({ title, url }) => (
-                        <a
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                          key={url}
-                        >
-                          {title}
-                          <ArrowUpRight />
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                </details>
-              ),
-            )}
+            {chapters[id].lessons.map(({ id, title }) => (
+              <button key={id} className="road-row" onClick={() => launch(id)}>
+                <b>{id}</b>
+                {title}
+                <span>
+                  {progress[id]?.done
+                    ? 'Review'
+                    : progress[id]?.step
+                      ? 'Continue'
+                      : ''}
+                </span>
+                {progress[id]?.done ? (
+                  <CheckCircle weight="fill" />
+                ) : (
+                  <ArrowRight />
+                )}
+              </button>
+            ))}
+            <RepairLink
+              {...{ progress, launch }}
+              after={chapters[id].lessons.at(-1).id}
+            />
           </React.Fragment>
         ))}
-        <p className="preview-note">
-          These lesson plans are previews. Only playable lessons count toward
-          your progress.
-        </p>
       </div>
     </>
+  )
+}
+export function RepairLink({ after, progress, launch }) {
+  const id = 'fix' + after
+  return (
+    <button className="road-row repair-link" onClick={() => launch(id)}>
+      {progress[id]?.done ? <CheckCircle weight="fill" /> : <Wrench />}
+      <div>
+        <strong>Troubleshoot · {labs[id].title}</strong>
+      </div>
+      <ArrowRight />
+    </button>
   )
 }

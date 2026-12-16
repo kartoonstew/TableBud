@@ -29,7 +29,9 @@ import {
 } from '@phosphor-icons/react'
 import { Bud, Hills } from './art'
 import { ProgressPanel } from './ProgressPanel.jsx'
-import { PlanLinks, Plans } from './Plans.jsx'
+import { Lab } from './Lab.jsx'
+import { labKeys, validLabs, countLabs, recommendLab } from './labs.js'
+import { PlanLinks, Plans, RepairLink } from './Plans.jsx'
 import { lessons, glossary } from './course'
 import { initial, advance, restoreProgress, taskPrompt } from './model'
 import { Exercise } from './Exercises'
@@ -61,6 +63,8 @@ function Panel({
   onPass,
   openPlan,
   progressProps,
+  launch,
+  progress,
 }) {
   const dialog = useRef()
   const [term, setTerm] = useState('')
@@ -92,7 +96,7 @@ function Panel({
             {type === 'progress'
               ? 'Your progress'
               : planning
-                ? 'Advanced previews'
+                ? 'Advanced lessons'
                 : type === 'placement'
                   ? 'Find my starting point'
                   : type.check !== undefined
@@ -108,7 +112,11 @@ function Panel({
         {type === 'progress' ? (
           <ProgressPanel {...progressProps} />
         ) : planning ? (
-          <Plans track={type.plan} openPlan={openPlan} />
+          <Plans
+            {...{ progress, launch }}
+            track={type.plan}
+            openPlan={openPlan}
+          />
         ) : type === 'placement' || type.check !== undefined ? (
           <CheckIn
             mode={type.check ?? type}
@@ -139,8 +147,8 @@ function Panel({
           <>
             <p>
               Start with a single plant and work toward reviewing a complete
-              database. The first {lessons.length} lessons are interactive.
-              Expand a chapter to explore its exercises.
+              database. All 44 lessons are interactive. Expand a chapter to
+              explore its exercises.
             </p>
             <h3>Available now</h3>
             {stages.map(({ name, title, ids }) => (
@@ -168,12 +176,21 @@ function Panel({
 
 function App() {
   const readView = () =>
-    location.hash === '#playground'
-      ? 'playground'
-      : location.hash === '#lesson'
-        ? 'lesson'
-        : 'path'
+    location.hash.startsWith('#lab/') &&
+    labKeys.includes(location.hash.slice(5))
+      ? location.hash.slice(1)
+      : location.hash === '#playground'
+        ? 'playground'
+        : location.hash === '#lesson'
+          ? 'lesson'
+          : 'path'
   const [view, setView] = useState(readView)
+  const inLab = view.startsWith('lab/')
+  const labId = view.slice(4)
+  const [progress, setProgress] = useState(
+    validLabs(saved.labs) ? saved.labs : {},
+  )
+  const launch = (id) => navigate('lab/' + id)
   const playing = view === 'playground'
   const overview = view === 'path'
   const [checks, setChecks] = useState(saved.checks || [])
@@ -218,7 +235,9 @@ function App() {
   const stageEnd = stageDone
   const last = nextId === null
   const nextLabel = last
-    ? 'Learning path'
+    ? recommendLab(progress)
+      ? 'Continue advanced'
+      : 'Learning path'
     : nextId === index + 1
       ? 'Next lesson'
       : 'Resume course'
@@ -243,6 +262,7 @@ function App() {
         storageKey,
         JSON.stringify({
           fkVersion: 2,
+          labs: progress,
           index,
           history,
           completed,
@@ -254,7 +274,7 @@ function App() {
     } catch {
       setStorageError(true)
     }
-  }, [index, history, completed, night, checks])
+  }, [index, history, completed, night, checks, progress])
   useEffect(() => {
     function key(e) {
       if (e.key === 'Escape' && !panel) {
@@ -300,7 +320,8 @@ function App() {
     setHint(false)
   }
   function next() {
-    if (last) showPath()
+    if (last)
+      recommendLab(progress) ? launch(recommendLab(progress)) : showPath()
     else go(nextId)
   }
   return (
@@ -397,12 +418,12 @@ function App() {
                             {lessons[i].title}
                           </button>
                         ))}
-                        {c === 2 && <PlanLinks compact openPlan={openPlan} />}
                       </div>
                     )}
                   </div>
                 )
               })}
+              <PlanLinks compact openPlan={openPlan} />
               <button
                 className={
                   'chapter-btn flex items-center ' +
@@ -428,13 +449,11 @@ function App() {
             <div className="progress mt-auto">
               <div className="flex items-center justify-between">
                 <span>Course progress</span>
-                <span>
-                  {completed.length} / {lessons.length}
-                </span>
+                <span>{completed.length + countLabs(progress)} / 44</span>
               </div>
               <progress
-                max={lessons.length}
-                value={completed.length}
+                max={44}
+                value={completed.length + countLabs(progress)}
                 aria-label="Lessons completed"
               />
               <button
@@ -467,7 +486,15 @@ function App() {
             </button>
             <CaretRight className="course" size={14} />
             <strong>
-              {playing ? 'Playground' : overview ? 'Learning path' : stage.name}
+              {inLab
+                ? labId.startsWith('fix')
+                  ? 'Troubleshooting'
+                  : 'Advanced labs'
+                : playing
+                  ? 'Playground'
+                  : overview
+                    ? 'Learning path'
+                    : stage.name}
             </strong>
             <button
               className="glossary ml-auto flex items-center gap-2"
@@ -487,9 +514,27 @@ function App() {
             </button>
           </header>
         )}
-        {overview ? (
+        {inLab ? (
+          <Lab
+            key={labId}
+            id={labId}
+            {...{ progress, launch, openPlan, go }}
+            home={showPath}
+            save={(s) => setProgress({ ...progress, [labId]: s })}
+          />
+        ) : overview ? (
           <LearningPath
-            {...{ index, history, completed, checks, go, openCheck, openPlan }}
+            {...{
+              index,
+              history,
+              completed,
+              checks,
+              go,
+              openCheck,
+              openPlan,
+              launch,
+              progress,
+            }}
             roadmap={() => setPanel('roadmap')}
           />
         ) : playing ? (
@@ -529,7 +574,7 @@ function App() {
                   )}
                   {done ? (
                     last && completed.length === lessons.length ? (
-                      'You’ve completed all 12 lessons!'
+                      'You’ve completed all 12 foundation lessons!'
                     ) : (
                       'Lesson complete'
                     )
@@ -607,7 +652,7 @@ function App() {
                     {stageDone
                       ? stage.name + ' complete'
                       : last
-                        ? 'Course complete'
+                        ? 'Foundations complete'
                         : nextId === index + 1
                           ? 'Up next'
                           : 'Continue learning'}
@@ -637,6 +682,14 @@ function App() {
                       : 'Try a new example'}
                   </button>
                 )}
+              </div>
+            )}
+            {done && stageEnd && (
+              <div className="lab-menu">
+                <RepairLink
+                  {...{ progress, launch }}
+                  after={stage.ids.at(-1) + 1}
+                />
               </div>
             )}
             <footer ref={controls} className="flex items-center">
@@ -698,10 +751,12 @@ function App() {
       {panel && (
         <Panel
           type={panel}
+          {...{ progress, launch }}
           progressProps={{
-            current: { index, checks, history, completed },
+            current: { index, checks, history, completed, labs: progress },
             storageError,
             apply: (merged) => {
+              setProgress(merged.labs || {})
               setHistory(merged.history)
               setCompleted(merged.completed)
               setChecks(merged.checks)

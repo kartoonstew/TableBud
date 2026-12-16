@@ -1,6 +1,6 @@
 # Tablebud · Advanced curriculum
 
-**32 planned lessons after the 12 playable lessons.** [Querying](#querying) follows a fact into a report. [Design](#design) decides where the fact belongs and which rules protect it. [Engineering](#engineering) keeps those rules true as people change the data. These are specifications for future activities. The in-app previews share the same lesson text. Opening them never affects progress.
+**32 interactive labs after the 12 foundation lessons.** [Querying](#querying) follows a fact into a report. [Design](#design) decides where the fact belongs and which rules protect it. [Engineering](#engineering) keeps those rules true as people change the data. Each specification includes an extended investigation and an independent challenge. The in-app labs guide a smaller experiment with live SQLite reports or an interactive model.
 
 ## One question across all three subjects
 
@@ -37,7 +37,7 @@ The lesson numbers give a recommended route. They never lock a learner out. Pres
 | 40–43 · Operate and evolve | Read a query result and a transaction timeline | Measure one read/write tradeoff, identify stale data and rehearse an interrupted change. | Separate reading an execution plan from improving it. Practice restoring an unchanged shop first. |
 | 44 · Rental desk | All three areas | Handle a new requirement without losing history or admitting an overlap. | Revisit 19 for counts, 36 for intervals, 39 for competing bookings or 43 for recovery. |
 
-## How a future activity should feel
+## How an activity should feel
 
 1. **Start with a worked example.** Animate just one match. Keep the original table visible. A number identifies the pot, a column label names its role and a line illustrates one matching pair. The learner can pause, step backward or tap the same controls without dragging.
 2. **Make a prediction.** Ask for a row, count, legal change or winning transaction. Let “show me” reveal the first move. Keep guesses local and unscored.
@@ -63,7 +63,7 @@ The lesson numbers give a recommended route. They never lock a learner out. Pres
 
 ### Reproducible examples
 
-[shop.sql](research/shop.sql) contains the query fixtures. [reports.js](research/reports.js) pairs 19 SQL statements with their expected rows. Run `npm test` for the SQLite checks and app logic. The optional [PostgreSQL check](scripts/verify-postgres.mjs) runs those reports and exercises both outcomes of the guarded stock update in separate sessions. See [setup](README.md). This check observes the waiting update and final stock. The full order workflow, diagrams, migrations and restore activities remain future implementation work.
+[shop.sql](research/shop.sql) contains the query fixtures. [reports.js](research/reports.js) pairs 19 SQL statements with their expected rows. Run `npm test` for the SQLite checks and app logic. The optional [PostgreSQL check](scripts/verify-postgres.mjs) runs those reports and exercises both outcomes of the guarded stock update in separate sessions. See [setup](README.md). This check observes the waiting update and final stock. The in-app engineering models simulate outcomes. Running server migrations, restores and the full handover project remains independent work.
 
 ### Capstone acceptance cases
 

@@ -4,7 +4,7 @@
 
 Open [Tablebud.html](Tablebud.html) in a browser for an offline lesson. Use the same file and browser each time to resume where browser storage is available. Moving the file or switching between the file and a server can create separate progress histories.
 
-[Read the research and 44-lesson course plan](ROADMAP.md). The first 12 lessons are interactive simulations. Expand **Advanced** for previews of Querying, Design and Engineering. The [specifications for lessons 13–44](ADVANCED.md) include learning goals, concrete experiments, expected results, transfer tasks and sources.
+[Read the research and 44-lesson course plan](ROADMAP.md). All 44 lessons are playable. Open **Advanced labs** for Querying, Design and Engineering. Lessons 13–20 run guided queries on bundled SQLite. Select a result row to trace its inputs. Lessons 21–44 are interactive models with example data, including illustrative PostgreSQL plans and transaction replays. They do not connect to a server. Seven troubleshooting activities follow lessons 4, 9, 12, 20, 28, 36 and 44. Each uses a separate progress marker. The [specifications for lessons 13–44](ADVANCED.md) include learning goals, concrete experiments, expected results, transfer tasks and sources.
 
 ## Keep your progress
 
@@ -24,7 +24,7 @@ The guide resumes the active lesson or suggests the next unfinished lesson. It f
 
 With Node 24 and npm, run `npm ci` followed by `npm run dev`. Run `npm test` to check the lesson logic. Run `npm run build` to regenerate the standalone file and its identical copy at `dist/index.html`.
 
-- Edit lesson copy, glossary and planned chapters in `src/course.js`. The advanced activities and source links live in `src/advanced.js`. Edit the research rationale in `research/approach.md`. Run `npm run plans` to refresh the standalone specification. The build also runs this step.
+- Edit lesson copy, glossary and chapter titles in `src/course.js`. Advanced references live in `src/advanced.js`. Edit lab models in `src/queries.js`, `src/designLabs.js`, `src/engineering.js` and `src/repairs.js`. Edit the research rationale in `research/approach.md`. Run `npm run plans` to refresh the standalone specification. The build also runs this step.
 - The example database lives in `research/shop.sql`. The standard tests run the reports in memory using Node 24 SQLite. Optionally run `npm run test:postgres` with PostgreSQL server binaries (including initdb, pg_ctl and psql) on PATH. It creates and removes an isolated, socket-only test cluster, validates the same reports and runs the two-buyer experiment. On Apple Silicon with Homebrew PostgreSQL 18 use `PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH" npm run test:postgres`.
 - Update the visual activity in `src/Exercises.jsx` and the answer logic in `src/model.js`. Add a completion path and an invalid case to `src/model.test.js`.
 - Stage membership, lesson goals, transitions and next-lesson logic live in `src/guidance.js`. Edit the stage practice in `src/Path.jsx`. Lesson order is used for saved progress. Migrate existing progress or change the storage version in `src/main.jsx` before reordering lessons.

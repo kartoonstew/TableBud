@@ -9,7 +9,9 @@ import {
   ArrowUpRight,
 } from '@phosphor-icons/react'
 import { Plant } from './art'
-import { PlanLinks } from './Plans.jsx'
+import { recommendLab, labs, countLabs, milestones } from './labs.js'
+import { syllabus } from './labModel.js'
+import { PlanLinks, RepairLink } from './Plans.jsx'
 import { lessons } from './course'
 import { stages, goals, stageFor, recommend, firstOpen } from './guidance'
 import { SymbolPair } from './Shop.jsx'
@@ -83,7 +85,10 @@ export function LearningPath({
   roadmap,
   openPlan,
   checks,
+  progress,
+  launch,
 }) {
+  const upcoming = recommendLab(progress)
   const suggested = recommend(index, completed)
   const allDone = completed.length === lessons.length
   const [expanded, setExpanded] = useState(null)
@@ -98,9 +103,11 @@ export function LearningPath({
       <div className="path-heading">
         <h1>
           {allDone
-            ? 'All 12 lessons complete'
+            ? countLabs(progress) === 32
+              ? 'All 44 lessons complete'
+              : 'Foundations complete'
             : suggested === null
-              ? 'Path complete'
+              ? 'Stage complete'
               : 'Your learning path'}
         </h1>
         <button className="find-start" onClick={() => openCheck('placement')}>
@@ -110,7 +117,7 @@ export function LearningPath({
       </div>
       <p className="intro">
         {allDone
-          ? 'Revisit a lesson, try the practice activities or see what’s planned next.'
+          ? 'Explore advanced labs or revisit a foundation lesson.'
           : suggested === null
             ? 'You’ve finished your chosen stages. Earlier lessons are here for optional review.'
             : started
@@ -205,12 +212,30 @@ export function LearningPath({
                     </div>
                     <ArrowRight size={17} />
                   </button>
-                  {i === 2 && <PlanLinks openPlan={openPlan} />}
+                  <RepairLink
+                    {...{ progress, launch }}
+                    after={stage.ids.at(-1) + 1}
+                  />
                 </div>
               )}
             </section>
           )
         })}
+      </div>
+      <div className="lab-menu">
+        <PlanLinks openPlan={openPlan} />
+        {upcoming && (
+          <button className="hint-btn mt-3" onClick={() => launch(upcoming)}>
+            {Object.keys(progress).length ? 'Continue' : 'Start advanced labs'}{' '}
+            · {(syllabus[upcoming] || labs[upcoming]).title} <ArrowRight />
+          </button>
+        )}
+        <h3 className="eyebrow mt-6">
+          Troubleshooting · {countLabs(progress, true)} of 7
+        </h3>
+        {milestones.map((n) => (
+          <RepairLink key={n} {...{ progress, launch }} after={n.slice(3)} />
+        ))}
       </div>
       <div className="path-extras">
         <span>Each stage ends with optional practice in a library.</span>

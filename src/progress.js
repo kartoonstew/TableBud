@@ -1,10 +1,11 @@
+import { validLabs, mergeLabs } from './labs.js'
 import { lessons } from './course.js'
 import { stages } from './guidance.js'
 import { displayPlants, initial, advance } from './model.js'
 
 const format = 'tablebud-progress-v1'
 export const backupLimit = 65536
-export function exportProgress({ completed, history, checks, index }) {
+export function exportProgress({ completed, history, checks, index, labs }) {
   const saved = Object.fromEntries(
     Object.entries(history).map(([id, { step, added, selected, pairs }]) => [
       id,
@@ -12,7 +13,7 @@ export function exportProgress({ completed, history, checks, index }) {
     ]),
   )
   return JSON.stringify(
-    { format, index, completed, checks, history: saved },
+    { format, index, completed, checks, history: saved, labs },
     null,
     2,
   )
@@ -37,11 +38,13 @@ export function readProgress(text) {
   requireValid(text.length <= backupLimit)
   const {
     format: version,
+    labs,
     index,
     completed,
     checks,
     history,
   } = JSON.parse(text)
+  if (labs !== undefined) requireValid(validLabs(labs))
   const validLesson = (id) => idIn(id, lessons.length)
   requireValid(version === format && validLesson(index))
   checkList(completed, validLesson)
@@ -95,7 +98,13 @@ export function readProgress(text) {
       message: step ? steps[step - 1][1] : '',
     }
   }
-  return { completed, checks, history: clean, index }
+  return {
+    completed,
+    checks,
+    history: clean,
+    index,
+    ...(labs ? { labs } : {}),
+  }
 }
 
 export function mergeProgress(local, incoming) {
@@ -114,6 +123,9 @@ export function mergeProgress(local, incoming) {
   }
   return {
     index: incoming.index,
+    ...(local.labs || incoming.labs
+      ? { labs: mergeLabs(local.labs, incoming.labs) }
+      : {}),
     history,
     completed: union(local.completed, incoming.completed),
     checks: union(local.checks, incoming.checks),

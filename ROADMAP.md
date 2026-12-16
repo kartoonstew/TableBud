@@ -1,8 +1,8 @@
 # Tablebud · From a potted plant to a database design review
 
-**3 guided stages · 12 playable lessons · 32 planned lessons**
+**44 playable lessons · 7 troubleshooting milestones**
 
-[Read the advanced lesson specifications](ADVANCED.md) or expand Advanced in Tablebud to browse Querying, Design and Engineering. Previewing a lesson leaves your progress alone.
+[Read the advanced lesson specifications](ADVANCED.md) or open Advanced labs in Tablebud to browse Querying, Design and Engineering. Previewing a lesson leaves your progress alone.
 
 The goal is to read a diagram, explain what the rows mean, and show whether a database can represent the facts a business needs. A good final answer includes a small data example that tests the design.
 
@@ -41,7 +41,7 @@ Each exercise is a small, resettable example. The plant names recur, and the sho
 
 Start with lessons 1–4 in one sitting if they feel easy. Pause when you can follow the animation but can't yet predict it. Before the next session, try one earlier check from memory, then open the playground to verify. Revisit a tricky example again several days later. This adapts the spacing and retrieval recommendations in the [IES guide](https://ies.ed.gov/ncee/WWC/PracticeGuide/1/Published). The pacing and exercises below are proposals to try, with no timed requirements.
 
-In each row, the final question is an optional check away from the screen. You can use the same question to decide where to add practice. Lessons 1–12 are available in Tablebud. The remaining rows are the teaching and implementation plan.
+In each row, the final question is an optional check away from the screen. You can use the same question to decide where to add practice. Each topic has a guided in-app exercise. Some extended experiments in this plan are optional discussion or independent work.
 
 ## Beginner · Build your first table
 
