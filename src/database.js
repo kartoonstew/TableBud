@@ -16,7 +16,7 @@ export function database() {
   }
   return instance
 }
-// Only generated SELECT statements run against this shared, immutable fixture.
+// Guided reports use generated SELECT statements. Practice trials roll back changes to this shared fixture.
 export function report(db, sql, title) {
   const stmt = db.prepare(sql)
   try {

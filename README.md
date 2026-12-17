@@ -6,6 +6,10 @@ Open [Tablebud.html](Tablebud.html) in a browser for an offline lesson. Use the 
 
 [Read the research and 44-lesson course plan](ROADMAP.md). All 44 lessons are playable. Open **Advanced labs** for Querying, Design and Engineering. Lessons 13–20 run guided queries on bundled SQLite. Select a result row to trace its inputs. Lessons 21–44 are interactive models with example data, including illustrative PostgreSQL plans and transaction replays. They do not connect to a server. Seven troubleshooting activities follow lessons 4, 9, 12, 20, 28, 36 and 44. Each uses a separate progress marker. The [specifications for lessons 13–44](ADVANCED.md) include learning goals, concrete experiments, expected results, transfer tasks and sources.
 
+Read the [curriculum revision](CURRICULUM.md). Four foundation workshops follow lessons 1, 6, 9 and 12. The first SQL workshop connects visible rows to a query. Advanced labs and repairs include a guided example and an independent challenge. You may start with either. The challenge earns completion. Existing completions remain valid and show **New challenge** until you pass it. Lessons 34–35 and 40–43 are optional for the suggested route.
+
+The SQL practice editor accepts a restricted SELECT vocabulary. It compares results on two small datasets in SQLite. A passing query demonstrates these cases and may still fail on other data. The other challenges use models. The browser stores the step you reached and the result of each challenge. Draft answers inside an independent challenge reset when you leave.
+
 ## Keep your progress
 
 Tablebud saves completed lessons, in-progress exercises, the current lesson and finished practice activities in this browser’s local storage. The playground resets separately. Private browsing, clearing site data and switching browsers can leave you with a fresh start.

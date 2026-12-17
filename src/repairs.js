@@ -5,7 +5,7 @@ function repair(title, goal, result, ...args) {
 export const repairs = {
   fix4: repair(
     'The empty stockroom',
-    'A shop recorded an uncounted box as empty. Two same-name boxes were also combined. Repair the inventory.',
+    'The stock report shows one empty box of stamps. Staff found two boxes. Only box A has been counted. Repair the report.',
     'An unknown count and a confirmed zero answer different questions. One physical box per row preserves both.',
     ['Row per|Product|Box', 'Uncounted|0|NULL', 'Count box B|Pending|Found 3'],
     [
@@ -35,7 +35,7 @@ export const repairs = {
   ),
   fix9: repair(
     'The missing teacher',
-    'Student 41 points to a teacher who does not exist. Both students should study with Jo.',
+    'The class list shows a blank teacher for student 41 and Kai for student 42. Both students enrolled with Jo.',
     'Students.teacher_id is the foreign key column. Different student rows can store the same teacher ID.',
     [
       'Student 41 · teacher_id|41|7|8',

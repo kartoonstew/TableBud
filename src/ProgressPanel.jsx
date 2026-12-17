@@ -1,3 +1,4 @@
+import { workshops } from './fieldwork.js'
 import { countLabs } from './labs.js'
 import React, { useEffect, useRef, useState } from 'react'
 import {
@@ -81,6 +82,20 @@ export function ProgressPanel({ current, storageError, apply }) {
             </div>
           )
         })}
+        <div>
+          <strong>Practice</strong>
+          <span>
+            {
+              Object.keys(workshops).filter((k) => current.labs?.[k]?.done)
+                .length
+            }{' '}
+            / 4 workshops
+          </span>
+          <span>
+            {Object.values(current.labs || {}).filter((x) => x.earned).length} /
+            39 independent tasks
+          </span>
+        </div>
         <div>
           <strong>Advanced labs</strong>
           <span>{countLabs(current.labs)} / 32 lessons</span>

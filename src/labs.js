@@ -1,3 +1,4 @@
+import { workshops, freshWorkshop } from './fieldwork.js'
 import { queries } from './queries.js'
 import { design } from './designLabs.js'
 import { engineering } from './engineering.js'
@@ -15,9 +16,15 @@ export const nextLab = (id) => {
   const n = Number(String(id).replace('fix', ''))
   return labs['fix' + id] ? 'fix' + id : n < 44 ? n + 1 : null
 }
+export const optionalLab = (id) => [34, 35, 40, 41, 42, 43].includes(Number(id))
+export function nextCore(id) {
+  let next = nextLab(id)
+  while (optionalLab(next)) next = nextLab(next)
+  return next
+}
 export function recommendLab(progress) {
   let id = 13
-  while (id && progress[id]?.done) id = nextLab(id)
+  while (id && progress[id]?.done) id = nextCore(id)
   return id
 }
 export function validLabs(history) {
@@ -26,17 +33,28 @@ export function validLabs(history) {
     typeof history === 'object' &&
     !Array.isArray(history) &&
     Object.entries(history).every(([key, s]) => {
-      const lab = labs[key]
+      const bridge = Object.hasOwn(workshops, key)
+      const lab = bridge
+        ? { steps: { length: workshops[key].steps }, groups: [] }
+        : labs[key]
       return (
-        labKeys.includes(key) &&
+        (bridge || labKeys.includes(key)) &&
         s &&
         typeof s === 'object' &&
-        Object.keys(s).every((k) => ['step', 'values', 'done'].includes(k)) &&
+        Object.keys(s).every((k) =>
+          ['step', 'values', 'done', 'practice', 'earned'].includes(k),
+        ) &&
         Number.isInteger(s.step) &&
         s.step >= 0 &&
         s.step <= lab.steps.length &&
         (s.done === undefined || typeof s.done === 'boolean') &&
-        (s.step < lab.steps.length || s.done) &&
+        (s.practice === undefined ||
+          (!bridge && typeof s.practice === 'boolean')) &&
+        (s.earned === undefined ||
+          (!bridge &&
+            typeof s.earned === 'boolean' &&
+            (!s.earned || s.done))) &&
+        (s.step < lab.steps.length || s.done || s.practice) &&
         Array.isArray(s.values) &&
         s.values.length === lab.groups.length &&
         s.values.every(
@@ -50,9 +68,11 @@ export function validLabs(history) {
 export function mergeLabs(a = {}, b = {}) {
   const merged = { ...a }
   for (const [id, state] of Object.entries(b)) {
-    const prior = a[id] || start(labs[id])
+    const prior = a[id] || (labs[id] ? start(labs[id]) : freshWorkshop())
+    // Prefer a verified independent pass to a longer replay of a guided example.
+    const rank = (s) => (s.earned ? Infinity : s.step)
     merged[id] = {
-      ...(prior.step > state.step ? prior : state),
+      ...(rank(prior) > rank(state) ? prior : state),
       done: !!(prior.done || state.done),
     }
   }

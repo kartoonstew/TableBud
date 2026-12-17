@@ -1,3 +1,4 @@
+import { workshops } from './fieldwork.js'
 import React, { useState } from 'react'
 import {
   ArrowRight,
@@ -89,6 +90,12 @@ export function LearningPath({
   launch,
 }) {
   const upcoming = recommendLab(progress)
+  const pending = Object.keys(workshops).find(
+    (key) =>
+      !progress[key]?.done &&
+      (progress[key]?.step ||
+        (completed.includes(index) && workshops[key].after === index + 1)),
+  )
   const suggested = recommend(index, completed)
   const allDone = completed.length === lessons.length
   const [expanded, setExpanded] = useState(null)
@@ -124,6 +131,11 @@ export function LearningPath({
               ? 'Continue with the highlighted lesson, or open any stage to review a concept.'
               : 'Build a database for a plant shop. Start with Beginner or choose a later stage.'}
       </p>
+      {pending && (
+        <button className="hint-btn mt-3" onClick={() => launch(pending)}>
+          Continue practice · {workshops[pending].title} <ArrowRight />
+        </button>
+      )}
       <div className="stages">
         {stages.map((stage, i) => {
           const remaining = firstOpen(i, completed)
@@ -223,6 +235,21 @@ export function LearningPath({
         })}
       </div>
       <div className="lab-menu">
+        <h3 className="eyebrow mt-6">Foundation workshops</h3>
+        {Object.entries(workshops).map(([id, w]) => (
+          <button className="road-row" key={id} onClick={() => launch(id)}>
+            <b>After {w.after}</b>
+            {w.title}
+            <span>
+              {progress[id]?.done
+                ? 'Complete'
+                : progress[id]?.step
+                  ? 'Continue'
+                  : ''}
+            </span>
+            <ArrowRight />
+          </button>
+        ))}
         <PlanLinks openPlan={openPlan} />
         {upcoming && (
           <button className="hint-btn mt-3" onClick={() => launch(upcoming)}>

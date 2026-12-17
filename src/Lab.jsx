@@ -1,3 +1,6 @@
+import { WriteSQL, PassedReport } from './Workshop.jsx'
+import { Build } from './Build.jsx'
+import { buildTasks } from './buildTasks.js'
 import sqlLicense from '../node_modules/sql.js/LICENSE?raw'
 import React, { useState, useEffect, useRef } from 'react'
 import {
@@ -12,7 +15,7 @@ import {
 } from '@phosphor-icons/react'
 import { tracks } from './advanced.js'
 import { start, advanceLab, syllabus, trackFor } from './labModel.js'
-import { labs, nextLab } from './labs.js'
+import { labs, nextLab, nextCore, optionalLab } from './labs.js'
 import { database, report } from './database.js'
 import './labs.css'
 
@@ -150,12 +153,120 @@ export function Lab({ id, progress, save, openPlan, launch, home, go }) {
       return
     }
     clear()
-    save({ ...after, done: !!state.done || after.step === lab.steps.length })
+    save({ ...after, practice: after.step === lab.steps.length })
+    if (after.step === lab.steps.length) window.scrollTo(0, 0)
     requestAnimationFrame(() =>
       ref.current?.scrollIntoView({ block: 'nearest' }),
     )
   }
   const back = () => (num <= 12 ? go(num - 1) : openPlan(track))
+  const [solution, setSolution] = useState(null)
+  const verify = (report) => {
+    setSolution(query ? report : null)
+    save({
+      ...state,
+      step: lab.steps.length,
+      practice: false,
+      done: true,
+      earned: true,
+    })
+    window.scrollTo(0, 0)
+  }
+  const core = optionalLab(next) ? nextCore(id) : null
+  const proceed = () =>
+    id === 'fix12' && !progress.firstSql?.done
+      ? launch('firstSql')
+      : num < 12
+        ? go(num)
+        : next
+          ? launch(next)
+          : home()
+  function startChallenge() {
+    save({ ...state, practice: true })
+    window.scrollTo(0, 0)
+  }
+  const independent = state.practice
+  if (independent || (state.earned && state.done && finished))
+    return (
+      <main className="lab">
+        <button className="eyebrow path-crumb" onClick={back}>
+          {repair ? 'Troubleshooting' : 'Lesson ' + id} · Independent practice
+        </button>
+        <h1>
+          {repair && !query
+            ? independent
+              ? 'Troubleshoot'
+              : buildTasks[id].title
+            : info.title}
+        </h1>
+        {independent ? (
+          <>
+            <div className="canvas">
+              {query ? (
+                <WriteSQL id={id} onPass={verify} />
+              ) : (
+                <Build id={id} onPass={verify} />
+              )}
+            </div>
+            <button
+              className="hint-btn mt-5"
+              onClick={() => {
+                save(
+                  finished
+                    ? {
+                        ...start(lab),
+                        done: !!state.done,
+                        earned: !!state.earned,
+                      }
+                    : { ...state, practice: false },
+                )
+                window.scrollTo(0, 0)
+              }}
+            >
+              Revisit guided example
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="feedback">
+              <CheckCircle size={22} />{' '}
+              {repair ? 'Repair verified.' : 'Independent check passed.'}{' '}
+              {query
+                ? 'Your result matched the requested report.'
+                : 'You applied the rule to a new case.'}
+            </div>
+            {solution && <PassedReport data={solution} />}
+            <div className="field-actions">
+              <button
+                onClick={() => {
+                  save({ ...start(lab), done: true, earned: true })
+                }}
+              >
+                Review example
+              </button>
+              <button onClick={startChallenge}>Practice again</button>
+              {core && (
+                <button className="hint-btn" onClick={() => launch(core)}>
+                  Skip optional lessons · Go to {core}
+                </button>
+              )}
+              <button className="primary" onClick={proceed}>
+                {core
+                  ? 'Optional lesson ' + next
+                  : id === 'fix12' && !progress.firstSql?.done
+                    ? 'First SQL query'
+                    : !next
+                      ? 'Learning path'
+                      : String(next).startsWith('fix')
+                        ? 'Troubleshoot'
+                        : 'Next lesson'}
+                <ArrowRight />
+              </button>
+            </div>
+          </>
+        )}
+      </main>
+    )
   return (
     <main className="lab">
       <button className="eyebrow path-crumb" onClick={back}>
@@ -164,7 +275,34 @@ export function Lab({ id, progress, save, openPlan, launch, home, go }) {
           : tracks[track].name + ' · Lesson ' + num + ' of 44'}
       </button>
       <h1>{info.title}</h1>
-      <p className="intro">{info.goal}</p>
+      <p className="intro">
+        {optionalLab(id) && <strong>Optional · </strong>}
+        {info.goal}
+      </p>
+      {id === '13' && (
+        <p className="trace-tip">
+          A new shipment added prices and an empty shelf named North. Fern 15 is
+          waiting.{' '}
+          <button className="hint-btn" onClick={() => launch('firstSql')}>
+            Practice the first query
+          </button>
+        </p>
+      )}
+      {id === '19' && (
+        <p className="trace-tip">
+          Here a tag belongs to a variety across many sales. Lesson 10 tagged
+          individual pots. Check what each row represents before joining.
+        </p>
+      )}
+      {!finished && (
+        <div className="trace-tip">
+          Start with the guided example below. Finish the independent challenge
+          to complete this {repair ? 'repair' : 'lesson'}.
+          <button className="hint-btn mt-2" onClick={startChallenge}>
+            Try the independent challenge <ArrowRight />
+          </button>
+        </div>
+      )}
       <div className="canvas">
         <div className="lab-head">
           <span className="eyebrow">
@@ -189,7 +327,11 @@ export function Lab({ id, progress, save, openPlan, launch, home, go }) {
             className="icon"
             aria-label="Restart activity"
             onClick={() => {
-              save({ ...start(lab), done: !!state.done })
+              save({
+                ...start(lab),
+                done: !!state.done,
+                earned: !!state.earned,
+              })
               clear()
               select(null)
               setPrior(null)
@@ -203,9 +345,7 @@ export function Lab({ id, progress, save, openPlan, launch, home, go }) {
             <>
               <CheckCircle weight="fill" size={23} />
               <div>
-                <strong>
-                  {repair ? 'Repair verified' : 'Lesson complete'}
-                </strong>
+                <strong>Guided example complete</strong>
                 <p>{info.result}</p>
               </div>
             </>
@@ -240,16 +380,23 @@ export function Lab({ id, progress, save, openPlan, launch, home, go }) {
             <div role="group" key={name} aria-label={name}>
               <strong>{name}</strong>
               <div>
-                {options.map((option, j) => (
-                  <button
-                    key={j}
-                    disabled={finished}
-                    aria-pressed={values[i] === j}
-                    onClick={() => change(i, j)}
-                  >
-                    {option}
-                  </button>
-                ))}
+                {options
+                  .map((option, j) => ({ option, j }))
+                  .sort(
+                    (a, b) =>
+                      ((a.j + num + i) % options.length) -
+                      ((b.j + num + i) % options.length),
+                  )
+                  .map(({ option, j }) => (
+                    <button
+                      key={j}
+                      disabled={finished}
+                      aria-pressed={values[i] === j}
+                      onClick={() => change(i, j)}
+                    >
+                      {option}
+                    </button>
+                  ))}
               </div>
             </div>
           ))}
@@ -296,18 +443,9 @@ export function Lab({ id, progress, save, openPlan, launch, home, go }) {
           >
             {miss ? <WarningCircle size={20} /> : <Lightbulb size={20} />}
             <span>
-              {miss && (
-                <strong>
-                  Revisit{' '}
-                  {current.target
-                    .flatMap((v, i) =>
-                      v !== null && v !== values[i] ? [lab.groups[i][0]] : [],
-                    )
-                    .join(' · ')}
-                  .{' '}
-                </strong>
-              )}
-              {current.hint}
+              {miss
+                ? 'That result still misses part of the goal. Compare the changed cells with the step above, or open the hint.'
+                : current.hint}
             </span>
           </div>
         )}
@@ -331,18 +469,8 @@ export function Lab({ id, progress, save, openPlan, launch, home, go }) {
             </button>
           )}
           {finished ? (
-            <button
-              className="primary"
-              onClick={() =>
-                num < 12 ? go(num) : next ? launch(next) : home()
-              }
-            >
-              {!next
-                ? 'Learning path'
-                : String(next).startsWith('fix')
-                  ? 'Troubleshoot'
-                  : 'Next lesson'}
-              <ArrowRight />
+            <button className="primary" onClick={startChallenge}>
+              Independent challenge <ArrowRight />
             </button>
           ) : (
             <button

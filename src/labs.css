@@ -101,6 +101,7 @@
   overflow-x: auto;
 }
 .lab-grid table {
+  table-layout:auto;
   border-collapse: collapse;
   width: 100%;
   font-size: 14px;

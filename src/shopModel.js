@@ -133,6 +133,6 @@ export function updateShop(shop, event) {
         : name +
           ' moved to ' +
           shelfName(shelf) +
-          '. Only its foreign key changed.',
+          '. Only its foreign key value changed.',
   }
 }

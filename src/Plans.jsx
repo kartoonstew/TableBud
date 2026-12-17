@@ -10,7 +10,7 @@ import {
   Database,
 } from '@phosphor-icons/react'
 import { tracks, chapters } from './advanced.js'
-import { labs } from './labs.js'
+import { labs, optionalLab } from './labs.js'
 import './plans.css'
 
 const icons = [MagnifyingGlass, Graph, Database]
@@ -55,6 +55,11 @@ export function Plans({ track, openPlan, launch, progress }) {
       </div>
       <div key={track} className="planned lab-menu">
         <p>{entry}</p>
+        {track === 0 && (
+          <button className="road-row" onClick={() => launch('firstSql')}>
+            Start with SELECT, FROM and WHERE <ArrowRight />
+          </button>
+        )}
         <details className="brief">
           <summary>
             About this scenario
@@ -69,9 +74,12 @@ export function Plans({ track, openPlan, launch, progress }) {
               <button key={id} className="road-row" onClick={() => launch(id)}>
                 <b>{id}</b>
                 {title}
+                {optionalLab(id) ? ' · Optional' : ''}
                 <span>
                   {progress[id]?.done
-                    ? 'Review'
+                    ? progress[id]?.earned
+                      ? 'Review'
+                      : 'New challenge'
                     : progress[id]?.step
                       ? 'Continue'
                       : ''}
@@ -100,6 +108,7 @@ export function RepairLink({ after, progress, launch }) {
       {progress[id]?.done ? <CheckCircle weight="fill" /> : <Wrench />}
       <div>
         <strong>Troubleshoot · {labs[id].title}</strong>
+        {progress[id]?.done && !progress[id]?.earned && ' · New challenge'}
       </div>
       <ArrowRight />
     </button>

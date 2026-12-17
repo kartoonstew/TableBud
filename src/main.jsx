@@ -1,3 +1,5 @@
+import { workshops, workshopAfter } from './fieldwork.js'
+import { Workshop } from './Workshop.jsx'
 import React, { useState, useRef, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -158,11 +160,26 @@ function Panel({
                   <CaretDown />
                 </summary>
                 {ids.map((i) => (
-                  <button key={i} onClick={() => go(i)} className="road-row">
-                    <b>{number(i)}</b>
-                    {lessons[i].title}
-                    {completed.includes(i) ? <CheckCircle /> : <ArrowRight />}
-                  </button>
+                  <React.Fragment key={i}>
+                    <button onClick={() => go(i)} className="road-row">
+                      <b>{number(i)}</b>
+                      {lessons[i].title}
+                      {completed.includes(i) ? <CheckCircle /> : <ArrowRight />}
+                    </button>
+                    {workshopAfter(i + 1) && (
+                      <button
+                        onClick={() => launch(workshopAfter(i + 1))}
+                        className="road-row"
+                      >
+                        Practice · {workshops[workshopAfter(i + 1)].title}
+                        {progress[workshopAfter(i + 1)]?.done ? (
+                          <CheckCircle />
+                        ) : (
+                          <ArrowRight />
+                        )}
+                      </button>
+                    )}
+                  </React.Fragment>
                 ))}
               </details>
             ))}
@@ -177,7 +194,8 @@ function Panel({
 function App() {
   const readView = () =>
     location.hash.startsWith('#lab/') &&
-    labKeys.includes(location.hash.slice(5))
+    (labKeys.includes(location.hash.slice(5)) ||
+      Object.hasOwn(workshops, location.hash.slice(5)))
       ? location.hash.slice(1)
       : location.hash === '#playground'
         ? 'playground'
@@ -234,20 +252,26 @@ function App() {
   const stageDone = stage.ids.every((id) => completed.includes(id))
   const stageEnd = stageDone
   const last = nextId === null
-  const nextLabel = last
-    ? recommendLab(progress)
-      ? 'Continue advanced'
-      : 'Learning path'
-    : nextId === index + 1
-      ? 'Next lesson'
-      : 'Resume course'
-  const upcoming = last
-    ? index === lessons.length - 1
-      ? bridges[index]
-      : 'Try the practice activity in a library to see how the idea carries over.'
-    : nextId === index + 1
-      ? bridges[index]
-      : 'Here’s the next unfinished lesson in your path.'
+  const interlude = workshopAfter(index + 1)
+  const upcomingPractice = interlude && !progress[interlude]?.done
+  const nextLabel = upcomingPractice
+    ? 'Next practice'
+    : last
+      ? recommendLab(progress)
+        ? 'Continue advanced'
+        : 'Learning path'
+      : nextId === index + 1
+        ? 'Next lesson'
+        : 'Resume course'
+  const upcoming = upcomingPractice
+    ? workshops[interlude].goal
+    : last
+      ? index === lessons.length - 1
+        ? bridges[index]
+        : 'Try the practice activity in a library to see how the idea carries over.'
+      : nextId === index + 1
+        ? bridges[index]
+        : 'Here’s the next unfinished lesson in your path.'
 
   const instruction = taskPrompt(index, state)
   const taskRef = useRef()
@@ -320,6 +344,7 @@ function App() {
     setHint(false)
   }
   function next() {
+    if (upcomingPractice) return launch(interlude)
     if (last)
       recommendLab(progress) ? launch(recommendLab(progress)) : showPath()
     else go(nextId)
@@ -394,29 +419,49 @@ function App() {
                     {expanded && (
                       <div className="lesson-list">
                         {ids.map((i) => (
-                          <button
-                            key={i}
-                            aria-current={
-                              i === index && view === 'lesson'
-                                ? 'step'
-                                : undefined
-                            }
-                            onClick={() => go(i)}
-                            className={
-                              'lesson-link flex items-center ' +
-                              (i === index && view === 'lesson'
-                                ? 'active '
-                                : '') +
-                              (completed.includes(i) ? 'complete' : '')
-                            }
-                          >
-                            <span className="dot">
-                              {completed.includes(i) && (
-                                <Check size={11} weight="bold" />
-                              )}
-                            </span>
-                            {lessons[i].title}
-                          </button>
+                          <React.Fragment key={i}>
+                            <button
+                              key={i}
+                              aria-current={
+                                i === index && view === 'lesson'
+                                  ? 'step'
+                                  : undefined
+                              }
+                              onClick={() => go(i)}
+                              className={
+                                'lesson-link flex items-center ' +
+                                (i === index && view === 'lesson'
+                                  ? 'active '
+                                  : '') +
+                                (completed.includes(i) ? 'complete' : '')
+                              }
+                            >
+                              <span className="dot">
+                                {completed.includes(i) && (
+                                  <Check size={11} weight="bold" />
+                                )}
+                              </span>
+                              {lessons[i].title}
+                            </button>
+                            {workshopAfter(i + 1) && (
+                              <button
+                                className={
+                                  'lesson-link flex items-center ' +
+                                  (labId === workshopAfter(i + 1)
+                                    ? 'active'
+                                    : '')
+                                }
+                                onClick={() => launch(workshopAfter(i + 1))}
+                              >
+                                <span className="dot">
+                                  {progress[workshopAfter(i + 1)]?.done && (
+                                    <Check size={11} />
+                                  )}
+                                </span>
+                                {workshops[workshopAfter(i + 1)].title}
+                              </button>
+                            )}
+                          </React.Fragment>
                         ))}
                       </div>
                     )}
@@ -487,9 +532,11 @@ function App() {
             <CaretRight className="course" size={14} />
             <strong>
               {inLab
-                ? labId.startsWith('fix')
-                  ? 'Troubleshooting'
-                  : 'Advanced labs'
+                ? Object.hasOwn(workshops, labId)
+                  ? 'Foundation practice'
+                  : labId.startsWith('fix')
+                    ? 'Troubleshooting'
+                    : 'Advanced labs'
                 : playing
                   ? 'Playground'
                   : overview
@@ -514,7 +561,15 @@ function App() {
             </button>
           </header>
         )}
-        {inLab ? (
+        {inLab && Object.hasOwn(workshops, labId) ? (
+          <Workshop
+            key={labId}
+            id={labId}
+            {...{ progress, launch, go }}
+            home={showPath}
+            save={(s) => setProgress({ ...progress, [labId]: s })}
+          />
+        ) : inLab ? (
           <Lab
             key={labId}
             id={labId}
@@ -661,14 +716,20 @@ function App() {
                     {stageDone ? stage.outcome + ' ' : ''}
                     {upcoming}
                   </p>
-                  {!last && (
+                  {upcomingPractice ? (
                     <button className="next-title" onClick={next}>
-                      {stageFor(nextId) !== chapter
-                        ? stages[stageFor(nextId)].name + ' · '
-                        : ''}
-                      {lessons[nextId].title}
-                      <ArrowRight size={16} />
+                      {workshops[interlude].title} <ArrowRight size={16} />
                     </button>
+                  ) : (
+                    !last && (
+                      <button className="next-title" onClick={next}>
+                        {stageFor(nextId) !== chapter
+                          ? stages[stageFor(nextId)].name + ' · '
+                          : ''}
+                        {lessons[nextId].title}
+                        <ArrowRight size={16} />
+                      </button>
+                    )
                   )}
                 </div>
                 {stageEnd && (

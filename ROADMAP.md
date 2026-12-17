@@ -1,6 +1,6 @@
 # Tablebud · From a potted plant to a database design review
 
-**44 playable lessons · 7 troubleshooting milestones**
+**44 playable lessons · 4 foundation workshops · 7 troubleshooting milestones**
 
 [Read the advanced lesson specifications](ADVANCED.md) or open Advanced labs in Tablebud to browse Querying, Design and Engineering. Previewing a lesson leaves your progress alone.
 
@@ -70,7 +70,7 @@ In each row, the final question is an optional check away from the screen. You c
 | **11. Repeated facts** | Rename one copy of a shelf label and locate the contradiction. | When does a repeated value represent a duplicated fact? |
 | **12. Repair a schema** | Move the label, rename once and apply the idea to library branches. | What survives if all books leave a branch? |
 
-## Querying tables · Planned
+## Querying tables
 
 | Lesson | Activity | Can you explain it? |
 |---|---|---|
@@ -83,7 +83,7 @@ In each row, the final question is an optional check away from the screen. You c
 | **19. When joins multiply rows** | Join plants to tags and sales. Diagnose an inflated total and aggregate before joining. | How many rows do two matching tags and three matching sales produce? |
 | **20. Ask about absence** | Find shelves with no plants using NOT EXISTS. Cross-check with a left join. | Can one NULL in a subquery change the result of NOT IN? |
 
-## Modeling business rules · Planned
+## Modeling business rules
 
 | Lesson | Activity | Can you explain it? |
 |---|---|---|
@@ -96,7 +96,7 @@ In each row, the final question is an optional check away from the screen. You c
 | **27. Self references** | Draw a category tree using a parent ID. Test a root, a missing parent and a cycle. | Why can a valid parent ID still create a loop? |
 | **28. From brief to diagram** | Sketch a lending library, read each end aloud and translate it to tables and constraints. | Which sentence in the brief justifies each mark in the diagram? |
 
-## Schema diagnosis · Planned
+## Schema diagnosis
 
 | Lesson | Activity | Can you explain it? |
 |---|---|---|
@@ -109,7 +109,7 @@ In each row, the final question is an optional check away from the screen. You c
 | **35. Lossless decomposition** | Rejoin two proposed splits and expose invented rows. Test whether each rule is still locally enforceable. | Can a join invent a pair? Can a rule require checking both tables? |
 | **36. Schema review studio** | Review a booking system against its brief. Reproduce a failure, redesign and retest the same cases. | Can you exhibit the smallest failing dataset for the old design? |
 
-## Operating a database · Planned
+## Operating a database
 
 | Lesson | Activity | Can you explain it? |
 |---|---|---|
@@ -149,6 +149,6 @@ Suppose we store two rows, (12, Cactus, 8, Sunny) and (13, Daisy, 8, Sunny). One
 
 Split into **Plants(plant_id, name, shelf_id)** and **Shelves(shelf_id, label)**. Give each table its own primary key, and reference Shelves from Plants. If pots cannot wait off-shelf, require a value for the reference. If pots can wait, allow NULL. A new empty shelf is now representable. A single edit to shelf 8 changes the current label returned for both plants. A report that must show the old label at sale time needs an additional historical fact.
 
-### Suggested next build
+### Independent work
 
-Prototype lessons 13–16 together. Keep the two familiar tables visible. Let the learner select columns, hide rows and match keys while the equivalent SQL changes alongside them. Fade those controls on the final example and ask for a predicted result before revealing it. Add lesson 17 only after the learner can predict why an empty shelf disappeared.
+The [curriculum revision](CURRICULUM.md) covers the new challenges. After lessons 1, 6, 9 and 12, use the workshops to distinguish pots from varieties, trace a foreign key, enforce table rules and write a first query. Labs 13–20 and the report repair compare SQL on two deliveries. The remaining labs and repairs use independent model challenges. Lessons 34–35 and 40–43 are optional deeper dives. They still count toward all 44.
